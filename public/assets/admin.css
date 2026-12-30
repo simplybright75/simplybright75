@@ -1,0 +1,12 @@
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}.login .box{width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px}.login h1{font-size:28px}.linkbtn{color:var(--mu);text-decoration:underline;font-size:13px;align-self:flex-start;min-height:32px}
+.adm aside nav button{padding:9px 11px;border-radius:9px;color:var(--mu);font-size:14px;white-space:nowrap;text-align:left}.adm aside nav button.on{background:var(--p2);color:var(--tx);box-shadow:inset 2px 0 var(--red)}
+.note{border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--mu);margin:10px 0}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px}.tabs button{flex:none}
+.savebar{position:sticky;bottom:0;background:rgba(10,10,12,.94);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;flex-wrap:wrap;z-index:5;border-top:1px solid var(--line)}
+.mediagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}.mediagrid .item{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--p)}.mediagrid img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px}
+.thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line2)}
+.barchart{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line2);margin:8px 0 4px}.barchart div{flex:1;display:flex;align-items:flex-end;height:100%;min-width:0}.barchart i{display:block;width:100%;background:var(--red);border-radius:3px 3px 0 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.cols .panel{margin:0}.kv{list-style:none;margin:0;padding:0;font-size:13.5px}.kv li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.kv span{overflow-wrap:anywhere;min-width:0}
+.canvas{overflow:auto;max-height:70vh;touch-action:pan-x pan-y}#cv{width:auto;max-width:none;margin:0}#cv .node{cursor:grab;touch-action:none}
+.tbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+dialog.preview{width:min(1100px,96vw);height:92vh;padding:0;border:1px solid var(--line2);border-radius:14px;background:var(--bg);color:var(--tx)}dialog.preview::backdrop{background:rgba(0,0,0,.8)}dialog.preview .bar{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#131316;border-bottom:1px solid var(--line)}

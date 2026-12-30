@@ -1,0 +1,46 @@
+// Builds db/seed.sql from the starter content.
+import fs from 'node:fs';
+const LOGOS = JSON.parse(fs.readFileSync(new URL('./logos-map.json', import.meta.url)));
+const src = fs.readFileSync(new URL('./starter.js', import.meta.url), 'utf8');
+const { SEED, CATS } = new Function('LOGOS', src + ';return {SEED,CATS}')(LOGOS);
+const S = SEED();
+const q = v => v === null || v === undefined ? 'null' : typeof v === 'number' || typeof v === 'boolean' ? String(v) : `'${String(v).replace(/'/g, "''")}'`;
+const j = v => q(JSON.stringify(v)) + '::jsonb';
+const out = [];
+const ins = (t, o, raw = {}) => { const k = [...Object.keys(o), ...Object.keys(raw)]; out.push(`insert into ${t} (${k.join(',')}) values (${[...Object.values(o).map(q), ...Object.values(raw)].join(',')}) on conflict do nothing;`); };
+const scrub = s => String(s || '').replace('A demonstration build of a', 'A').replace('A demonstration lead', 'A lead').replace('A demonstration multi', 'A multi').replace('A demonstration analytics', 'An analytics').replace('Sample test plan: ', 'Test plan: ').replace('in this sample note', 'in this note');
+const P = S.page;
+P.heads.projects[1] = 'Systems that connect data, AI agents and revenue teams.';
+P.about.home = true;
+P.about.photo = '/portrait.png';
+P.about.text = 'SimplyBright designs and builds GTM engineering and AI powered business systems.';
+P.labels = { ...P.labels, book: 'Book a call' };
+P.order = ['about', 'expertise', 'projects', 'stack', 'process', 'logs', 'testimonials', 'contact'];
+for (const k of ['nav', 'hero', 'order', 'hidden', 'about', 'labels', 'heads']) ins('settings', { key: 'page.' + k }, { value: j(P[k]) });
+const st = { ...S.settings, bookingUrl: '', ogImage: '/og.png', searchVerification: '', allowIndexing: true };
+ins('settings', { key: 'site' }, { value: j(st) });
+out.push(`insert into settings (key,value) values ('secret.salt', to_jsonb(gen_random_uuid()::text || gen_random_uuid()::text)) on conflict do nothing;`);
+S.categories.forEach((name, i) => ins('project_categories', { name, position: i }));
+CATS.forEach((name, i) => ins('technology_categories', { name, position: i }));
+S.tech.forEach((t, i) => ins('technologies', { id: t.id, name: t.name, size: t.size, tip: t.tip, mono: t.mono, logo_url: LOGOS[t.id] || '', position: i }, { category_id: `(select id from technology_categories where name=${q(CATS[t.cat])})` }));
+S.projects.forEach((p, i) => {
+  const o = { id: p.id, slug: p.id, name: p.name, summary: p.summary };
+  for (const k of ['overview', 'problem', 'objectives', 'built', 'how', 'implementation', 'testing', 'challenges', 'outcomes', 'lessons']) o[k] = scrub(p[k]);
+  Object.assign(o, { preview: p.preview, layout: p.layout, flow: p.flow || 'auto', status: 'published', featured: true, position: i, is_sample: true });
+  ins('projects', o, { metrics: j(p.metrics), published_at: 'now()', category_id: `(select id from project_categories where name=${q(p.category)})` });
+  p.tech.forEach((n, k) => ins('project_technologies', { project_id: p.id, name: n, position: k }, { technology_id: `(select id from technologies where name=${q(n)})` }));
+  p.nodes.forEach((n, k) => ins('architecture_nodes', { project_id: p.id, id: n.id, label: n.label, type: n.type, description: n.desc, position: k }));
+  p.edges.forEach((e, k) => out.push(`insert into architecture_edges (project_id,from_node,to_node,label,dashed,position) select ${[p.id, e.from, e.to, e.label, e.back, k].map(q).join(',')} where not exists (select 1 from architecture_edges where project_id=${q(p.id)} and position=${k});`));
+});
+P.expertise.forEach((g, i) => {
+  out.push(`insert into expertise_groups (id,title,body,position) values (${i + 1},${q(g.title)},${q(g.text)},${i}) on conflict do nothing;`);
+  g.items.forEach((x, k) => out.push(`insert into expertise_items (id,group_id,label,icon,position) values (${(i + 1) * 100 + k},${i + 1},${q(x.text)},${q(x.icon)},${k}) on conflict do nothing;`));
+});
+P.process.forEach((s, i) => out.push(`insert into process_steps (id,title,body,position) values (${i + 1},${q(s.title)},${q(s.text)},${i}) on conflict do nothing;`));
+out.push(`select setval('expertise_groups_id_seq', (select max(id) from expertise_groups));`, `select setval('expertise_items_id_seq', (select max(id) from expertise_items));`, `select setval('process_steps_id_seq', (select max(id) from process_steps));`);
+S.testimonials.forEach((t, i) => ins('testimonials', { id: t.id, quote: t.quote, name: t.name, role: t.role, company: t.company, image_url: t.image || '', status: 'published', position: i, is_sample: true }));
+S.logs.forEach(l => ins('build_logs', { id: l.id, slug: l.id, title: l.title, excerpt: l.summary, content: scrub(l.body), date: l.date, category: l.type, status: 'published', is_sample: true }));
+fs.writeFileSync(new URL('../db/seed.sql', import.meta.url), out.join('\n') + '\n');
+const schema = fs.readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8').replace(/^--.*$/gm, '').split(/;\s*\n/).map(x => x.trim()).filter(Boolean);
+fs.writeFileSync(new URL('../server/setup-sql.mjs', import.meta.url), '// generated by scripts/make-seed.mjs\nexport const SCHEMA = ' + JSON.stringify(schema) + ';\nexport const SEED = ' + JSON.stringify(out) + ';\n');
+console.log(out.length, 'statements');
