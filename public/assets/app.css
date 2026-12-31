@@ -63,15 +63,7 @@ h1{font-size:clamp(34px,5.2vw,62px);font-weight:600}.hero h1 span{color:var(--mu
 .bub.s1 .in{padding:6px 12px;font-size:12.5px}.bub.s2 .in{padding:9px 15px;font-size:14px}.bub.s3 .in{padding:13px 20px;font-size:16px}.bub img{width:1.35em;height:1.35em;object-fit:contain}.bub img.wm{width:4em;height:.8em}.mono{font:700 .85em var(--d);color:#ff8a8e;min-width:1.5em;text-align:center}
 .bub:hover,.bub:focus{animation-play-state:paused;z-index:5}.bub:hover .in,.bub:focus .in{transform:scale(1.07);border-color:var(--red)}
 .tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:170px;background:#232227;border:1px solid var(--line2);border-radius:9px;padding:5px 10px;font-size:12px;line-height:1.4;opacity:0;visibility:hidden;pointer-events:none}.bub:hover .tip,.bub:focus .tip{opacity:1;visibility:visible}
-@keyframes float{0%,100%{transform:translate3d(0,0,0) rotate(0deg)}20%{transform:translate3d(7px,-13px,0) rotate(5deg)}40%{transform:translate3d(-4px,-19px,0) rotate(-5deg)}60%{transform:translate3d(-8px,-8px,0) rotate(3.5deg)}80%{transform:translate3d(5px,-3px,0) rotate(-3deg)}}
-.bub .in{animation:waggle 2.6s ease-in-out var(--d,0s) infinite}
-@keyframes waggle{0%,100%{transform:rotate(0) skewX(0)}25%{transform:rotate(-2.5deg) skewX(1.5deg)}50%{transform:rotate(2.5deg) skewX(-1.5deg)}75%{transform:rotate(-1.5deg) skewX(.8deg)}}
-.bub:nth-child(odd) .in{animation-duration:3.1s}
-.bub:hover .in,.bub:focus .in{animation:hop .5s ease-in-out infinite}
-@keyframes hop{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-5px) rotate(-4deg)}75%{transform:translateY(-5px) rotate(4deg)}}
-.bub img{animation:spinflip 5s ease-in-out infinite}
-@keyframes spinflip{0%,100%{transform:rotate(0)}45%{transform:rotate(0)}55%{transform:rotate(180deg)}95%{transform:rotate(180deg)}}
-@media(prefers-reduced-motion:reduce){.bub{animation:none}}
+@keyframes float{0%,100%{transform:translate3d(-5px,0,0)}50%{transform:translate3d(5px,-3px,0)}}
 .process{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.process li{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--p)}.process b{flex:none;display:flex;width:36px;height:36px;align-items:center;justify-content:center;border-radius:10px;background:#c4303a;color:#fff;font-family:var(--d)}.process h3{font-size:17px;margin:6px 0}.process p{color:var(--mu);font-size:14px;margin:0}
 .minor{padding-block:44px}.minor>header h2{font-size:26px}
 .logs{border-top:1px solid var(--line)}.logs a{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1.2fr) auto;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);align-items:center}.logs a:hover h3{color:#ff8a8e}.logs h3{font-size:16.5px}.logs p{margin:0;color:var(--mu);font-size:13.5px}
