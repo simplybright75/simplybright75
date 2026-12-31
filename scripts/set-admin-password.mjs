@@ -18,9 +18,9 @@ await client.connect();
 const [user] = (await client.query('select id from neon_auth."user" where lower(email) = $1', [email])).rows;
 if (!user) { console.log('No user found with that email.'); await client.end(); process.exit(1); }
 
-// Better Auth credential format: "salt:hash", hex, scrypt, N=16384, keyLen=64
+// Better Auth credential format: "salt:hash", hex, scrypt N=16384, r=16, p=1, dkLen=64
 const salt = randomBytes(16).toString('hex');
-const hash = scryptSync(password, salt, 64, { N: 16384, r: 8, p: 1 }).toString('hex');
+const hash = scryptSync(password.normalize('NFKC'), salt, 64, { N: 16384, r: 16, p: 1, maxmem: 128 * 16384 * 16 * 2 }).toString('hex');
 const stored = `${salt}:${hash}`;
 
 const acc = (await client.query(
